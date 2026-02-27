@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <title>NanimeX</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">NanimeX</div>
+            <div class="splash-loading"></div>
+        </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="screen hidden">
+        <div class="auth-container">
+            <h1 class="auth-title">NanimeX</h1>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuth('user')">User</button>
+                <button class="auth-tab" onclick="switchAuth('owner')">Owner</button>
+            </div>
+            
+            <div id="user-auth" class="auth-form">
+                <input type="text" id="username" placeholder="Username" class="ios-input">
+                <input type="password" id="password" placeholder="Password" class="ios-input">
+                <button onclick="loginUser()" class="ios-button primary">Masuk</button>
+                <button onclick="googleLogin()" class="ios-button google">
+                    <span class="google-icon">G</span> Google Login
+                </button>
+            </div>
+
+            <div id="owner-auth" class="auth-form hidden">
+                <input type="text" id="owner-username" placeholder="Username Owner" class="ios-input">
+                <input type="password" id="owner-password" placeholder="Password" class="ios-input">
+                <input type="text" id="owner-code" placeholder="Kode Verifikasi" class="ios-input">
+                <button onclick="loginOwner()" class="ios-button primary">Login Owner</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="screen hidden">
+        <!-- Header -->
+        <div class="ios-header">
+            <div class="header-title" id="page-title">Beranda</div>
+            <div class="header-actions">
+                <button class="icon-button" onclick="openSearch()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+                <button class="icon-button" onclick="openNotifPanel()" id="notif-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                    </svg>
+                    <span class="badge" id="notif-badge">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area" id="content">
+            <!-- Home -->
+            <div id="home-page" class="page active">
+                <div class="event-banner" id="event-banner">
+                    <div class="event-content">
+                        <h3>Event Spesial</h3>
+                        <p>Double XP Weekend!</p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title">Event</h2>
+                    <div class="event-card" onclick="openEventDetail()">
+                        <div class="event-image"></div>
+                        <div class="event-info">
+                            <h4>Winter Anime Festival</h4>
+                            <p>2 hari lagi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Anime Terbaru</h2>
+                    <div class="anime-grid" id="latest-anime">
+                        <!-- Diisi owner -->
+                        <div class="empty-state">
+                            <p>Belum ada anime</p>
+                            <small>Owner akan upload segera</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Rekomendasi</h2>
+                    <div class="anime-grid" id="recommend-anime">
+                        <!-- AI/Algorithm -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div id="search-page" class="page hidden">
+                <div class="search-container">
+                    <input type="text" id="search-input" class="ios-input search" placeholder="Cari anime atau user..." oninput="realtimeSearch()">
+                </div>
+                <div class="search-results" id="search-results">
+                    <div class="search-tabs">
+                        <button class="search-tab active" onclick="switchSearchTab('anime')">Anime</button>
+                        <button class="search-tab" onclick="switchSearchTab('user')">User</button>
+                    </div>
+                    <div id="search-anime-results"></div>
+                    <div id="search-user-results" class="hidden"></div>
+                </div>
+            </div>
+
+            <!-- Community -->
+            <div id="community-page" class="page hidden">
+                <div class="feed-header">
+                    <h2>Feed Komunitas</h2>
+                    <button class="ios-button small" onclick="createPost()">+ Post</button>
+                </div>
+                <div class="feed-list" id="feed-list">
+                    <!-- Posts -->
+                </div>
+            </div>
+
+            <!-- Profile -->
+            <div id="profile-page" class="page hidden">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="user-avatar"></div>
+                    <h2 id="user-name">User</h2>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="user-level">1</span>
+                            <span class="stat-label">Level</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="user-xp">0</span>
+                            <span class="stat-label">XP</span>
+                        </div>
+                        <div class="stat" onclick="openWallet()">
+                            <span class="stat-value" id="user-coin">0</span>
+                            <span class="stat-label">Coin</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bank-card" onclick="openWallet()">
+                    <div class="bank-card-header">
+                        <span class="bank-name">NanimeX Wallet</span>
+                        <span class="bank-logo">NX</span>
+                    </div>
+                    <div class="bank-balance">
+                        <span class="balance-label">Saldo</span>
+                        <span class="balance-value" id="bank-saldo">Rp 0</span>
+                    </div>
+                    <div class="bank-card-footer">
+                        <span class="card-number">•••• •••• •••• 0000</span>
+                        <span class="card-type">VIRTUAL</span>
+                    </div>
+                </div>
+
+                <div class="menu-list">
+                    <div class="menu-item" onclick="openHistory()">
+                        <span>Riwayat Nonton</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                    <div class="menu-item" onclick="openSettings()">
+                        <span>Settings</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                    <div class="menu-item" onclick="openOwnerPanel()" id="owner-menu" style="display:none">
+                        <span>Owner Panel</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Button -->
+        <div class="ai-button" onclick="toggleAIChat()">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+                <line x1="8" y1="22" x2="16" y2="22"></line>
+            </svg>
+        </div>
+
+        <!-- AI Chat Panel -->
+        <div class="ai-panel hidden" id="ai-panel">
+            <div class="ai-header">
+                <span>NanimeX AI</span>
+                <button onclick="toggleAIChat()">×</button>
+            </div>
+            <div class="ai-messages" id="ai-messages">
+                <div class="ai-message bot">
+                    <div class="message-bubble">Halo! Saya asisten NanimeX. Mau cari anime apa hari ini? Ketik "bantuan" untuk lihat command.</div>
+                </div>
+            </div>
+            <div class="ai-input-area">
+                <input type="text" id="ai-input" class="ai-input" placeholder="Ketik pesan..." onkeypress="handleAIKeypress(event)">
+                <button onclick="sendAIMessage()" class="ai-send">➤</button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="ios-tabbar">
+            <button class="tab-item active" onclick="navigate('home')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Beranda</span>
+            </button>
+            <button class="tab-item" onclick="navigate('search')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <span>Cari</span>
+            </button>
+            <button class="tab-item" onclick="navigate('community')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Komunitas</span>
+            </button>
+            <button class="tab-item" onclick="navigate('profile')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Profile</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="anime-detail-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div id="anime-detail-content"></div>
+        </div>
+    </div>
+
+    <div id="watch-modal" class="modal hidden">
+        <div class="modal-content watch-content">
+            <button class="modal-close" onclick="closeWatch()">×</button>
+            <div id="video-container"></div>
+            <div class="episode-list" id="episode-list"></div>
+            <div class="comment-section" id="comment-section"></div>
+        </div>
+    </div>
+
+    <div id="notif-panel" class="side-panel hidden">
+        <div class="panel-header">
+            <h3>Notifikasi</h3>
+            <button onclick="closeNotifPanel()">×</button>
+        </div>
+        <div class="notif-list" id="notif-list"></div>
+    </div>
+
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content settings-content">
+            <button class="modal-close" onclick="closeSettings()">×</button>
+            <h2>Settings</h2>
+            <div class="settings-list">
+                <div class="settings-item" onclick="editProfile()">Edit Profil</div>
+                <div class="settings-item" onclick="openShop()">Toko</div>
+                <div class="settings-item" onclick="manageAccount()">Kelola Akun</div>
+                <div class="settings-item danger" onclick="logout()">Logout</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="owner-panel" class="modal hidden">
+        <div class="modal-content owner-content">
+            <button class="modal-close" onclick="closeOwnerPanel()">×</button>
+            <h2>Owner Panel</h2>
+            <div class="owner-menu">
+                <button class="ios-button" onclick="uploadAnime()">Upload Anime</button>
+                <button class="ios-button" onclick="manageEvents()">Kelola Event</button>
+                <button class="ios-button" onclick="editUserLevels()">Edit Level User</button>
+                <button class="ios-button" onclick="broadcastNotif()">Broadcast Notif</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="app.js"></script>
+    <!-- Broadcast Notif Modal -->
+<div id="broadcast-modal" class="modal hidden">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeBroadcast()">×</button>
+        <h2>Broadcast Notifikasi</h2>
+        <div class="broadcast-form">
+            <input type="text" id="broadcast-title" class="ios-input" placeholder="Judul notifikasi">
+            <textarea id="broadcast-body" class="ios-input" rows="3" placeholder="Pesan notifikasi"></textarea>
+            <select id="broadcast-target" class="ios-input">
+                <option value="all">Semua User</option>
+                <option value="topic_anime">Topic: Anime Baru</option>
+                <option value="topic_event">Topic: Event</option>
+            </select>
+            <button onclick="sendBroadcast()" class="ios-button primary" style="margin-top:15px">
+                Kirim Notifikasi
+            </button>
+        </div>
+    </div>
+</div>
+<!-- Broadcast Notif Modal -->
+<div id="broadcast-modal" class="modal hidden">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeBroadcast()">×</button>
+        <h2>Broadcast Notifikasi</h2>
+        <div class="broadcast-form">
+            <input type="text" id="broadcast-title" class="ios-input" placeholder="Judul notifikasi">
+            <textarea id="broadcast-body" class="ios-input" rows="3" placeholder="Pesan notifikasi"></textarea>
+            <select id="broadcast-target" class="ios-input">
+                <option value="all">Semua User</option>
+                <option value="topic_anime">Topic: Anime Baru</option>
+                <option value="topic_event">Topic: Event</option>
+            </select>
+            <button onclick="sendBroadcast()" class="ios-button primary" style="margin-top:15px">
+                Kirim Notifikasi
+            </button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
